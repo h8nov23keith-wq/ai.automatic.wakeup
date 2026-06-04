@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: shodan-strategy-analyst
+    runtime: docker
+    plan: starter
+    envVars:
+      - key: APP_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CODEX_ENABLED
+        value: "true"
+      - key: CASE_WORKSPACE
+        value: "/app"
+      - key: PUBLIC_BASE_URL
+        sync: false
