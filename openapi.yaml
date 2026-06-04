@@ -1,0 +1,131 @@
+openapi: 3.1.0
+info:
+  title: 商談戦略アナリスト Automation API
+  version: 1.0.0
+  description: ChatGPT Actionsから案件情報を送信し、CodexでWord/PPTを生成するAPI。
+servers:
+  - url: https://ai-automatic-wakeup.onrender.com
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    CaseInput:
+      type: object
+      required:
+        - case_name
+      properties:
+        case_name:
+          type: string
+          description: 案件名
+        customer_name:
+          type: string
+          description: 顧客名 / 会社名
+        industry_or_profile:
+          type: string
+          description: 業種 / 属性
+        product_or_service:
+          type: string
+          description: 商材 / サービス
+        appointment_goal:
+          type: string
+          description: 初回アポイントの目的
+        current_situation:
+          type: string
+          description: 顧客の現状
+        customer_issues:
+          type: string
+          description: 顧客の課題
+        previous_touchpoints:
+          type: string
+          description: これまでの接点
+        temperature:
+          type: string
+          description: 先方の温度感
+        competitors:
+          type: string
+          description: 競合
+        risks:
+          type: string
+          description: 懸念 / リスク
+        proposal_direction:
+          type: string
+          description: こちらが提案したい方向性
+        must_ask:
+          type: string
+          description: 必ず聞きたいこと
+        notes:
+          type: string
+          description: その他メモ
+paths:
+  /cases:
+    post:
+      operationId: createCaseMaterials
+      summary: 新規案件資料の生成を開始する
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseInput"
+      responses:
+        "200":
+          description: ジョブ作成結果
+          content:
+            application/json:
+              schema:
+                type: object
+  /jobs/{job_id}:
+    get:
+      operationId: getCaseJob
+      summary: 案件資料生成ジョブの状態を確認する
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ジョブ状態
+          content:
+            application/json:
+              schema:
+                type: object
+  /jobs/{job_id}/files/{kind}:
+    get:
+      operationId: downloadCaseFile
+      summary: 生成済みWord/PPTファイルをダウンロードする
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: kind
+          required: true
+          schema:
+            type: string
+            enum: [word, ppt]
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 生成済みファイル
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
